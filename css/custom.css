@@ -1,0 +1,27 @@
+@charset "UTF-8";
+/* ============================================
+   首页横幅：完整显示原图，不裁切
+   图片原始尺寸 4904 x 3011
+   ============================================ */
+#page-header.full_page {
+  height: auto !important;
+  aspect-ratio: 4904 / 3011;
+  background-size: 100% auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+  background-color: #0b0f14;
+}
+
+/* 窄屏：高度按比例会太矮，给一个下限 */
+@media screen and (max-width: 768px) {
+  #page-header.full_page {
+    min-height: 300px;
+  }
+}
+
+/* 横幅里的标题文字，保证在图片上的可读性 */
+#page-header.full_page #site-title,
+#page-header.full_page #site-subtitle {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
