@@ -1,0 +1,35 @@
+@charset "UTF-8";
+/* ==========================================================
+   文章页顶部封面：完整显示原图，不裁切
+   只作用于文章页，不影响首页 banner
+   ========================================================== */
+
+/* 有 <article class="article"> 的页面才应用（:has 现代浏览器均支持） */
+body:has(article.article) #header {
+  height: auto !important;
+  aspect-ratio: 16 / 9;      /* 图片 1600x900 的比例 */
+  min-height: 320px;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+/* 图片本体：contain 保证整张图都在框里 */
+body:has(article.article) #header img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background-color: #0b0f14;
+  /* 去掉主题自带的底部渐变遮罩，否则下半张图会被吃掉 */
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+
+/* 手机端：比例高度太矮，改成固定高度 */
+@media screen and (max-width: 767px) {
+  body:has(article.article) #header {
+    aspect-ratio: auto;
+    height: 52vh !important;
+    min-height: 240px;
+  }
+}
