@@ -1,47 +1,74 @@
 @charset "UTF-8";
 /* ==========================================================
-   文章页顶部封面：完整显示原图，不裁切
-   只作用于文章页，不影响首页 banner
+   文章页封面：整屏展示 + 底部渐变 + 滚动缩放
+   只作用于文章页（首页是 article.post-article，不受影响）
    ========================================================== */
 
-/* 有 <article class="article"> 的页面才应用（:has 现代浏览器均支持） */
+/* 注意：不要给 #header 加背景色，图片是 z-index:-2，会被盖住 */
 body:has(article.article) #header {
-  height: auto !important;
-  aspect-ratio: 16 / 9;      /* 图片 1600x900 的比例 */
-  min-height: 320px;
-  max-height: 80vh;
+  height: 100vh !important;
+  min-height: 520px;
+  max-height: none !important;
+  aspect-ratio: auto !important;
   overflow: hidden;
 }
 
-/* 图片本体：contain 保证整张图都在框里 */
 body:has(article.article) #header img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100% !important;
   height: 100% !important;
-  object-fit: contain !important;
-  object-position: center center !important;
-  background-color: #0b0f14;
-  /* 去掉主题自带的底部渐变遮罩，否则下半张图会被吃掉 */
-  -webkit-mask: none !important;
-  mask: none !important;
+  object-fit: cover !important;
+  object-position: center 40% !important;
+  transform-origin: center top;
+  will-change: transform;
+  /* 下半部分渐变到页面底色（#header 后面就是 body 背景） */
+  -webkit-mask: linear-gradient(to top, transparent 0%, #000 48%);
+  mask: linear-gradient(to top, transparent 0%, #000 48%);
 }
 
-/* 标题压在图上的可读性：加一层柔和暗底 + 强阴影 */
+/* 标题挪到图片下半部的渐变区，避开图里自带的文字 */
 body:has(article.article) #header-title {
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: radial-gradient(ellipse at center, rgba(6, 10, 18, 0.55) 0%, rgba(6, 10, 18, 0) 72%);
+  top: auto !important;
+  bottom: 16%;
+  margin: 0 2.5%;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, rgba(6, 10, 18, 0.45) 0%, rgba(6, 10, 18, 0) 70%);
 }
 
-body:has(article.article) #header-title h1,
-body:has(article.article) #header-title h2 {
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 30px rgba(0, 0, 0, 0.75);
+#header-title h1,
+#header-title h2 {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 0, 0, 0.5);
 }
 
-/* 手机端：比例高度太矮，改成固定高度 */
+/* 打字机光标 */
+.typing-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 0.95em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: hpCaret 0.9s steps(1) infinite;
+}
+
+@keyframes hpCaret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 手机端：别占满整屏，留出内容 */
 @media screen and (max-width: 767px) {
   body:has(article.article) #header {
-    aspect-ratio: auto;
-    height: 52vh !important;
-    min-height: 240px;
+    height: 76vh !important;
+    min-height: 360px;
+  }
+
+  body:has(article.article) #header-title {
+    bottom: 12%;
   }
 }
