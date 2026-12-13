@@ -25,6 +25,18 @@ body:has(article.article) #header img {
   mask: none !important;
 }
 
+/* 标题压在图上的可读性：加一层柔和暗底 + 强阴影 */
+body:has(article.article) #header-title {
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at center, rgba(6, 10, 18, 0.55) 0%, rgba(6, 10, 18, 0) 72%);
+}
+
+body:has(article.article) #header-title h1,
+body:has(article.article) #header-title h2 {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 30px rgba(0, 0, 0, 0.75);
+}
+
 /* 手机端：比例高度太矮，改成固定高度 */
 @media screen and (max-width: 767px) {
   body:has(article.article) #header {
