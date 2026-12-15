@@ -72,3 +72,17 @@ body:has(article.article) #header-title {
     bottom: 12%;
   }
 }
+
+/* ==========================================================
+   文章正文：中文段落首行缩进 2 字符
+   排除包含图片的段落，避免图片被一起右移
+   ========================================================== */
+.article-entry p:not(:has(img)) {
+  text-indent: 2em;
+}
+
+/* 靠右/居中的段落不缩进 */
+.article-entry p[style*="text-align: center"],
+.article-entry p[style*="text-align: right"] {
+  text-indent: 0;
+}
