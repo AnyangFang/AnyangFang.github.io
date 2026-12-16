@@ -1340,3 +1340,178 @@ body ::selection {
     letter-spacing: 3px;
   }
 }
+
+/* ============================================================
+   文章正文排版：更舒展的行距、段距与阅读宽度
+   仅作用于文章页（article[id^="post-"]），不影响关于/友链等页面
+   ============================================================ */
+article[id^="post-"] .article-entry {
+  font-family: 'Mulish', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  color: #3b4d5a;
+  font-size: 17px;
+  line-height: 2;
+  letter-spacing: 0.025em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 控制单行长度，避免长文在宽屏上横跨一整行 */
+article[id^="post-"] .article-entry > * {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+article[id^="post-"] .article-entry > p {
+  margin: 0 auto 1.6em;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  word-break: break-word;
+}
+
+/* 首段略大，作为文章的开场 */
+article[id^="post-"] .article-entry > p:first-of-type {
+  margin-top: 0.35em;
+  color: #2f4d64;
+  font-size: 1.07em;
+  line-height: 1.95;
+}
+
+article[id^="post-"] .article-entry h2,
+article[id^="post-"] .article-entry h3 {
+  font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  color: #23445c;
+  letter-spacing: 0.06em;
+}
+
+article[id^="post-"] .article-entry h2 {
+  margin-top: 2em;
+}
+
+article[id^="post-"] .article-entry h3 {
+  margin-top: 1.8em;
+}
+
+article[id^="post-"] .article-entry strong {
+  color: #b45f1d;
+  font-weight: 700;
+}
+
+article[id^="post-"] .article-entry a {
+  text-underline-offset: 4px;
+}
+
+/* 图片：统一宽度与圆角，给照片留出呼吸感 */
+article[id^="post-"] .article-entry figure.article-figure {
+  margin: 2.6em auto;
+}
+
+article[id^="post-"] .article-entry figure.article-figure-portrait {
+  max-width: 430px;
+}
+
+article[id^="post-"] .article-entry figure.article-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  opacity: 1;
+  border-radius: 18px;
+  box-shadow: 0 16px 38px rgba(37, 84, 116, 0.18), 0 2px 6px rgba(37, 84, 116, 0.08);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+article[id^="post-"] .article-entry figure.article-figure img:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 46px rgba(37, 84, 116, 0.24), 0 4px 10px rgba(37, 84, 116, 0.1);
+}
+
+article[id^="post-"] .article-entry figcaption {
+  margin-top: 14px;
+  color: #7b93a6;
+  font-family: 'Mulish', 'Noto Serif SC', sans-serif;
+  font-size: 12.5px;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+article[id^="post-"] .article-entry figcaption::before {
+  content: "— ";
+  color: #d89a4a;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry {
+  color: #cfdae3;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry > p:first-of-type {
+  color: #e9f1f7;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry h2,
+[data-theme='dark'] article[id^="post-"] .article-entry h3 {
+  color: #e8f1f7;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry strong {
+  color: #ffd9a8;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry figcaption {
+  color: #93a8b9;
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry figure.article-figure img {
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='dark'] article[id^="post-"] .article-entry figure.article-figure img:hover {
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  article[id^="post-"] .article-entry {
+    font-size: 16px;
+    line-height: 1.95;
+    letter-spacing: 0.015em;
+  }
+
+  article[id^="post-"] .article-entry > * {
+    max-width: 100%;
+  }
+
+  article[id^="post-"] .article-entry > p {
+    margin-bottom: 1.5em;
+  }
+
+  article[id^="post-"] .article-entry > p:first-of-type {
+    font-size: 1.03em;
+    line-height: 1.9;
+  }
+
+  article[id^="post-"] .article-entry figure.article-figure {
+    margin: 2em auto;
+  }
+
+  article[id^="post-"] .article-entry figure.article-figure-portrait {
+    max-width: 82%;
+  }
+
+  article[id^="post-"] .article-entry figcaption {
+    margin-top: 11px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  article[id^="post-"] .article-entry figure.article-figure img {
+    transition: none;
+  }
+
+  article[id^="post-"] .article-entry figure.article-figure img:hover {
+    transform: none;
+  }
+}
