@@ -63,13 +63,15 @@ body {
 .main-nav-link-wrap,
 .main-nav-link,
 .main-nav-icon {
-  color: var(--red-0);
+  color: var(--color-link);
+  opacity: 1;
 }
 
 .main-nav-link-wrap:hover,
 .main-nav-link-wrap:hover .main-nav-link,
 .main-nav-link-wrap:hover .main-nav-icon {
   color: var(--color-link);
+  opacity: 1;
 }
 
 /* ---------------- 卡片：白底 + 冰蓝描边 ---------------- */
@@ -268,15 +270,62 @@ body ::selection {
 
 .sidebar-state {
   opacity: 1;
+  padding: 26px 0 22px;
+}
+
+/* 统计项的小标签用主题蓝，数字仍保持浅色黑 / 深色白 */
+.sidebar-state > div > div:first-child {
+  color: var(--color-link);
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .sidebar-description {
   white-space: pre-line;
   text-align: center;
-  line-height: 1.9;
-  font-size: 14px;
+  line-height: 1.7;
+  font-size: 12.5px;
   letter-spacing: 0.3px;
-  margin: 4px 18px 0;
+  margin: 6px 18px 0;
+}
+
+.sidebar-description .bio-line {
+  display: block;
+}
+
+.sidebar-description .bio-school {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 1.7;
+}
+
+.sidebar-description .bio-motto {
+  font-size: 12.5px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+
+.sidebar-description .bio-location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  line-height: 1.4;
+}
+
+.bio-pin {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: #ea4335;
+}
+
+[data-theme='dark'] .bio-pin {
+  color: #ff6b6b;
 }
 
 [data-theme='dark'] .sidebar-author-name,
