@@ -1,9 +1,10 @@
 /*!
- * 友链头像实时检测
- * - 页面打开后立即检测每个友链头像是否可加载
- * - 每 60 秒自动复检（页面不可见时暂停），支持手动“重新检测”
- * - 头像失效时自动换成首字默认头像，并在卡片角标 + 底部状态栏提示
- * - 头像恢复后自动切回原图
+ * 友链头像后台刷新
+ * - 页面打开后在后台检查头像，不显示任何检测面板/状态点/按钮
+ * - 每 60 秒自动复检（页面隐藏时暂停）
+ * - 通过 HEAD 对比远端头像的 Last-Modified：有更新才加载新图并在后台换上
+ * - 远端可用时以远端最新头像为准，本地头像作为兜底
+ * - 本地和远端都失效时，静默显示首字默认头像
  */
 (function () {
   'use strict';
@@ -17,59 +18,60 @@
   var INTERVAL = 60000;
   var PROBE_TIMEOUT = 8000;
   var items = [];
-  var monitor = null;
-  var running = false;
-  var lastChecked = 0;
   var timer = null;
-
-  function createMonitor() {
-    var el = document.createElement('div');
-    el.className = 'friend-avatar-monitor';
-    el.setAttribute('role', 'status');
-    el.setAttribute('aria-live', 'polite');
-    el.setAttribute('data-state', 'checking');
-
-    var dot = document.createElement('span');
-    dot.className = 'friend-avatar-monitor-dot';
-    dot.setAttribute('aria-hidden', 'true');
-
-    var text = document.createElement('span');
-    text.className = 'friend-avatar-monitor-text';
-    text.textContent = '正在检测友链头像…';
-
-    var time = document.createElement('span');
-    time.className = 'friend-avatar-monitor-time';
-    time.textContent = '检测中…';
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'friend-avatar-monitor-refresh';
-    btn.setAttribute('aria-label', '重新检测友链头像');
-    btn.textContent = '重新检测';
-
-    el.appendChild(dot);
-    el.appendChild(text);
-    el.appendChild(time);
-    el.appendChild(btn);
-
-    return { el: el, text: text, time: time, btn: btn };
-  }
+  var running = false;
+  var lastRun = 0;
 
   function firstChar(name) {
     var chars = Array.from((name || '友').trim());
     return chars[0] || '友';
   }
 
-  function buildProbeUrl(src) {
+  function cacheBust(src, key) {
     if (!src) return '';
     if (/^(data|blob):/i.test(src)) return src;
     try {
       var u = new URL(src, window.location.href);
-      u.searchParams.set('_avatar_check', String(Date.now()));
+      u.searchParams.set(key || '_avatar_t', String(Date.now()));
       return u.href;
     } catch (e) {
-      return src + (src.indexOf('?') === -1 ? '?' : '&') + '_avatar_check=' + Date.now();
+      return src + (src.indexOf('?') === -1 ? '?' : '&') + (key || '_avatar_t') + '=' + Date.now();
     }
+  }
+
+  function imageHealthy(img) {
+    return !!(img && img.complete && img.naturalWidth > 0);
+  }
+
+  function waitForImage(img, timeout) {
+    if (imageHealthy(img)) return Promise.resolve(true);
+    if (!img) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var settled = false;
+      var deadline = window.setTimeout(function () {
+        finish(imageHealthy(img));
+      }, timeout || 2500);
+
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(deadline);
+        img.removeEventListener('load', onLoad);
+        img.removeEventListener('error', onError);
+        resolve(ok);
+      }
+
+      function onLoad() {
+        finish(true);
+      }
+
+      function onError() {
+        finish(false);
+      }
+
+      img.addEventListener('load', onLoad);
+      img.addEventListener('error', onError);
+    });
   }
 
   function probe(url) {
@@ -107,158 +109,153 @@
     });
   }
 
-  function parseItem(card) {
-    var iconWrap = card.querySelector('.friend-icon-wrap');
-    var img = card.querySelector('.friend-icon-wrap img');
-    if (!iconWrap || !img) return null;
-
-    var nameEl = card.querySelector('.friend-name');
-    var name = (nameEl && nameEl.textContent ? nameEl.textContent : '友').trim();
-    var src = img.getAttribute('data-src') || img.getAttribute('src') || img.currentSrc || '';
-
-    var fallback = document.createElement('div');
-    fallback.className = 'friend-avatar-fallback';
-    fallback.setAttribute('aria-hidden', 'true');
-    var fallbackChar = document.createElement('span');
-    fallbackChar.textContent = firstChar(name);
-    fallback.appendChild(fallbackChar);
-    iconWrap.appendChild(fallback);
-
-    var status = document.createElement('span');
-    status.className = 'friend-avatar-status';
-    status.setAttribute('aria-hidden', 'true');
-    var statusDot = document.createElement('span');
-    statusDot.className = 'friend-avatar-status-dot';
-    status.appendChild(statusDot);
-    iconWrap.appendChild(status);
-
-    card.setAttribute('data-avatar-state', 'checking');
-
-    return {
-      card: card,
-      iconWrap: iconWrap,
-      img: img,
-      name: name,
-      src: src,
-      state: 'checking'
-    };
-  }
-
-  function formatTime(ts) {
-    try {
-      return new Date(ts).toLocaleTimeString('zh-CN', {
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
+  function headFingerprint(url) {
+    return fetch(url, { method: 'HEAD', cache: 'no-store', mode: 'cors' })
+      .then(function (res) {
+        if (!res.ok) return null;
+        return (
+          res.headers.get('last-modified') ||
+          res.headers.get('etag') ||
+          res.headers.get('content-length') ||
+          null
+        );
+      })
+      .catch(function () {
+        return null;
       });
-    } catch (e) {
-      return new Date(ts).toTimeString().slice(0, 8);
-    }
   }
 
-  function renderSummary(results) {
-    if (!monitor) return;
-    var total = items.length;
-    var ok = 0;
-    var failedNames = [];
-    items.forEach(function (item) {
-      if (item.state === 'ok') {
-        ok += 1;
-      } else {
-        failedNames.push(item.name);
-      }
+  function markHealthy(item) {
+    item.iconWrap.classList.remove('is-avatar-fallback');
+    item.img.classList.add('lazyloaded');
+  }
+
+  function setRemoteImage(item, fingerprint) {
+    var remoteUrl = cacheBust(item.remote, '_avatar_refresh');
+    return probe(remoteUrl).then(function (ok) {
+      if (!ok) throw new Error('Remote avatar unavailable');
+      item.img.classList.add('lazyloaded');
+      item.img.src = remoteUrl;
+      // 主题会用 lazysizes 接管 .article-entry 图片；同步 data-src 防止它把本地图重新盖回来
+      item.img.setAttribute('data-src', remoteUrl);
+      item.mode = 'remote';
+      if (fingerprint) item.fingerprint = fingerprint;
+      item.iconWrap.classList.remove('is-avatar-fallback');
     });
-    var bad = total - ok;
+  }
 
-    monitor.el.setAttribute('data-state', bad ? 'error' : 'ok');
-    if (bad) {
-      monitor.text.textContent =
-        '友链头像实时检测：' + ok + ' / ' + total + ' 正常，' + bad + ' 个已使用默认头像';
-      monitor.el.setAttribute('title', '头像异常：' + failedNames.join('、'));
-    } else {
-      monitor.text.textContent = '友链头像实时检测：' + ok + ' / ' + total + ' 正常';
-      monitor.el.setAttribute('title', '所有友链头像加载正常');
+  function loadLocal(item) {
+    if (!item.localSrc) {
+      item.iconWrap.classList.add('is-avatar-fallback');
+      return Promise.resolve(false);
     }
-    monitor.time.textContent =
-      '最近 ' + formatTime(lastChecked) + ' 更新 · 每 60 秒自动检测';
-    monitor.btn.disabled = false;
-    monitor.btn.textContent = '重新检测';
-  }
-
-  function setChecking() {
-    if (!monitor) return;
-    monitor.el.setAttribute('data-state', 'checking');
-    monitor.text.textContent = '正在检测友链头像…';
-    monitor.time.textContent = '检测中…';
-    monitor.btn.disabled = true;
-    monitor.btn.textContent = '检测中…';
-    monitor.el.removeAttribute('title');
-  }
-
-  function checkAll() {
-    if (running || !items.length) return;
-    running = true;
-    setChecking();
-
-    var jobs = items.map(function (item) {
-      var wasError = item.state === 'error';
-      var url = buildProbeUrl(item.src);
-      return probe(url).then(function (ok) {
-        item.state = ok ? 'ok' : 'error';
-        item.card.setAttribute('data-avatar-state', item.state);
-
-        if (ok) {
+    return waitForImage(item.img).then(function (ok) {
+      if (ok) {
+        markHealthy(item);
+        item.mode = 'local';
+        return true;
+      }
+      var localUrl = cacheBust(item.localSrc, '_avatar_local');
+      return probe(localUrl).then(function (localOk) {
+        if (localOk) {
+          item.img.classList.add('lazyloaded');
+          item.img.src = localUrl;
+          item.img.setAttribute('data-src', localUrl);
+          item.mode = 'local';
           item.iconWrap.classList.remove('is-avatar-fallback');
-          // 之前失效、现在恢复：用带缓存破坏参数的地址重新载入，避免浏览器沿用失败缓存
-          if (wasError || !item.img.getAttribute('src')) item.img.src = url;
         } else {
           item.iconWrap.classList.add('is-avatar-fallback');
         }
-        return ok;
+        return localOk;
       });
     });
+  }
 
-    Promise.all(jobs)
+  function refreshItem(item) {
+    var localFallback = function () {
+      return loadLocal(item);
+    };
+
+    if (!item.remote) return localFallback();
+
+    return headFingerprint(item.remote).then(function (fingerprint) {
+      var unchanged = !!(fingerprint && item.fingerprint && fingerprint === item.fingerprint);
+
+      if (unchanged) {
+        return waitForImage(item.img).then(function (ok) {
+          if (ok) {
+            markHealthy(item);
+            return null;
+          }
+          // 本地图失效，即使远端版本号没变，也尝试加载远端图
+          return setRemoteImage(item, fingerprint).catch(localFallback);
+        });
+      }
+
+      // 远端有新版本（或首次没有版本号 / HEAD 失败）：直接尝试远端最新图
+      return setRemoteImage(item, fingerprint).catch(function () {
+        return waitForImage(item.img).then(function (ok) {
+          if (ok) {
+            markHealthy(item);
+            return null;
+          }
+          return localFallback();
+        });
+      });
+    });
+  }
+
+  function refreshAll() {
+    if (running || !items.length) return;
+    running = true;
+    Promise.all(items.map(refreshItem))
+      .catch(function () {
+        /* 后台任务静默失败，下一轮继续重试 */
+      })
       .then(function () {
         running = false;
-        lastChecked = Date.now();
-        renderSummary();
-      })
-      .catch(function () {
-        running = false;
-        items.forEach(function (item) {
-          item.state = 'error';
-          item.card.setAttribute('data-avatar-state', 'error');
-          item.iconWrap.classList.add('is-avatar-fallback');
-        });
-        lastChecked = Date.now();
-        renderSummary();
+        lastRun = Date.now();
       });
   }
 
   function boot() {
-    monitor = createMonitor();
-    wrap.insertAdjacentElement('beforebegin', monitor.el);
-
     cards.forEach(function (card) {
-      var item = parseItem(card);
-      if (item) items.push(item);
+      var iconWrap = card.querySelector('.friend-icon-wrap');
+      var img = card.querySelector('.friend-icon-wrap img');
+      if (!iconWrap || !img) return;
+
+      var nameEl = card.querySelector('.friend-name');
+      var name = (nameEl && nameEl.textContent ? nameEl.textContent : '友').trim();
+      var localSrc =
+        img.getAttribute('src') || img.getAttribute('data-src') || img.currentSrc || '';
+      var remote = card.getAttribute('data-avatar-remote') || '';
+      var fingerprint = card.getAttribute('data-avatar-remote-updated') || '';
+
+      var fallback = document.createElement('div');
+      fallback.className = 'friend-avatar-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      var fallbackChar = document.createElement('span');
+      fallbackChar.textContent = firstChar(name);
+      fallback.appendChild(fallbackChar);
+      iconWrap.appendChild(fallback);
+
+      items.push({
+        card: card,
+        iconWrap: iconWrap,
+        img: img,
+        name: name,
+        localSrc: localSrc,
+        remote: remote,
+        fingerprint: fingerprint,
+        mode: 'local'
+      });
     });
 
-    if (!items.length) {
-      monitor.el.remove();
-      monitor = null;
-      return;
-    }
-
-    monitor.btn.addEventListener('click', function () {
-      if (!running) checkAll();
-    });
+    if (!items.length) return;
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
-      if (!lastChecked || Date.now() - lastChecked > 45000) checkAll();
+      if (!lastRun || Date.now() - lastRun > 45000) refreshAll();
     });
 
     window.addEventListener('pagehide', function () {
@@ -266,11 +263,11 @@
     });
 
     timer = window.setInterval(function () {
-      if (!document.hidden) checkAll();
+      if (!document.hidden) refreshAll();
     }, INTERVAL);
 
-    // 等首屏稳定一点点再发起检测，避免和图片/字体加载抢带宽
-    window.setTimeout(checkAll, 180);
+    // 首屏稳定后再静默刷新，避免和图片/字体抢带宽
+    window.setTimeout(refreshAll, 350);
   }
 
   if (document.readyState === 'loading') {
