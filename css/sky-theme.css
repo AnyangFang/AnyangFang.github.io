@@ -1348,7 +1348,7 @@ body ::selection {
 article[id^="post-"] .article-entry {
   font-family: 'Mulish', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   color: #3b4d5a;
-  font-size: 17px;
+  font-size: 18.2px;
   line-height: 2;
   letter-spacing: 0.025em;
   -webkit-font-smoothing: antialiased;
@@ -1364,17 +1364,16 @@ article[id^="post-"] .article-entry > * {
 
 article[id^="post-"] .article-entry > p {
   margin: 0 auto 1.6em;
+  line-height: 2;
   text-align: justify;
   text-justify: inter-ideograph;
   word-break: break-word;
 }
 
-/* 首段略大，作为文章的开场 */
+/* 首段保留略深的颜色，字号与正文一致 */
 article[id^="post-"] .article-entry > p:first-of-type {
   margin-top: 0.35em;
   color: #2f4d64;
-  font-size: 1.07em;
-  line-height: 1.95;
 }
 
 article[id^="post-"] .article-entry h2,
@@ -1473,7 +1472,7 @@ article[id^="post-"] .article-entry figcaption::before {
 
 @media (max-width: 768px) {
   article[id^="post-"] .article-entry {
-    font-size: 16px;
+    font-size: 16.5px;
     line-height: 1.95;
     letter-spacing: 0.015em;
   }
@@ -1484,11 +1483,7 @@ article[id^="post-"] .article-entry figcaption::before {
 
   article[id^="post-"] .article-entry > p {
     margin-bottom: 1.5em;
-  }
-
-  article[id^="post-"] .article-entry > p:first-of-type {
-    font-size: 1.03em;
-    line-height: 1.9;
+    line-height: 1.95;
   }
 
   article[id^="post-"] .article-entry figure.article-figure {
