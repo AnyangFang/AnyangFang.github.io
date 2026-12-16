@@ -167,11 +167,13 @@
     if (!reduce) initTyping();
   }
 
-  if (document.readyState === 'complete') {
-    boot();
+  // 不再等 window.load（首屏图片多时可能很晚才触发）；
+  // DOM 就绪后立刻生成吸顶条并启动打字机，滚动时随时可用。
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      window.setTimeout(boot, 30);
+    }, { once: true });
   } else {
-    window.addEventListener('load', function () {
-      window.setTimeout(boot, 60);
-    });
+    window.setTimeout(boot, 30);
   }
 })();

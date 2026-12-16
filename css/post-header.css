@@ -121,6 +121,9 @@ body:has(article.article) #header-title {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
