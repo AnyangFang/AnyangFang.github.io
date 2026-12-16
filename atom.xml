@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>Anyang Fang</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://anyangblog.cn/</id>
+  <link href="https://anyangblog.cn/" rel="alternate"/>
+  <link href="https://anyangblog.cn/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, Anyang Fang</rights>
+  <subtitle>山高水长，来日方长</subtitle>
+  <title>安阳的部落阁</title>
+  <updated>2026-12-16T00:29:52.648Z</updated>
+  <entry>
+    <author>
+      <name>Anyang Fang</name>
+    </author>
+    <category term="随笔" scheme="https://anyangblog.cn/categories/%E9%9A%8F%E7%AC%94/"/>
+    <category term="Life" scheme="https://anyangblog.cn/tags/Life/"/>
+    <category term="Study" scheme="https://anyangblog.cn/tags/Study/"/>
+    <category term="Snow" scheme="https://anyangblog.cn/tags/Snow/"/>
+    <content>
+      <![CDATA[<p>这是我来到武汉见到的第一场雪，纷纷扬扬，让人们在匆匆的行踪当中放慢脚步，驻足观赏。天气预报说，午夜之后有雪。看网上说，武汉的雪向来矜持，像是一封写错了地址的信，绕了很远很远的邮路，才迟迟光顾人间。<br>银杏叶早就落尽了，梧桐还剩几片，孤零零地挂在枝头，忽然接过一捧白。喻家山的轮廓退进天空的灰白里，松林沉甸甸，像一群沉默的人，各自想着自己的心事。<br>雪是天空写给大地的回信。对岸的灯被雪雾晕开，像是隔着一层毛玻璃，在说着悄悄话。听说黄鹤楼也白了头，只是隔得太远，我看不见。武汉的雪终究不像是北方的雪，北方的雪是常客，落了又扫；武汉的雪是远客，来了，就该好好招待。<br>雪落下来的时候，这座城市似乎安静了一点点，不再有了往日的喧嚣，可能雪本不是为了覆盖什么，只是让人们在赶路的过程当中，偶尔停一停，抬头看看。或许这就是下一场雪的意义，能慢下来，享受雪带来的寂静。<br><img src="/img/my-photo.jpg" alt="这是我拍的照片" width="50%"></p><p><img src="/img/my-photo1.jpg" alt="这是我拍的照片"></p>]]>
+    </content>
+    <id>https://anyangblog.cn/2026/12/15/%E8%AE%B0%E6%9D%A5%E5%88%B0%E6%AD%A6%E6%B1%89%E7%9A%84%E7%AC%AC%E4%B8%80%E5%9C%BA%E9%9B%AA/</id>
+    <link href="https://anyangblog.cn/2026/12/15/%E8%AE%B0%E6%9D%A5%E5%88%B0%E6%AD%A6%E6%B1%89%E7%9A%84%E7%AC%AC%E4%B8%80%E5%9C%BA%E9%9B%AA/"/>
+    <published>2026-12-15T01:20:49.000Z</published>
+    <summary>记来到武汉的第一场雪：雪是天空写给大地的回信，让匆忙的城市慢下来。</summary>
+    <title>记来到武汉的第一场雪</title>
+    <updated>2026-12-16T00:29:52.648Z</updated>
+  </entry>
+</feed>

@@ -37,7 +37,8 @@
   /* ---------- 2. 标题打字机 ---------- */
   var TITLE_SELECTOR = [
     '#header-title h1',      // Reimu 首页 / 文章页 / 归档页 / 标签页的页面大标题
-    '#page-header h1'        // 兜底
+    '#page-header h1',       // 兜底
+    '#header-title #subtitle' // 首页副标题
   ].join(',');
 
   function typeTitle(el) {
