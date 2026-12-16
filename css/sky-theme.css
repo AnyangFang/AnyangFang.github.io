@@ -711,8 +711,8 @@ body ::selection {
 
 .friend-icon-wrap img {
   border-radius: 12px;
-  background: #eaf7ff;
-  box-shadow: 0 4px 14px rgba(30, 96, 128, 0.16);
+  background: transparent;
+  box-shadow: none;
 }
 
 .friend-name {
@@ -759,11 +759,6 @@ body ::selection {
 [data-theme='dark'] .friend-item-wrap:hover {
   border-color: rgba(255, 190, 120, 0.5);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32), 0 6px 20px rgba(255, 170, 80, 0.1);
-}
-
-[data-theme='dark'] .friend-icon-wrap img {
-  background: #0e2233;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme='dark'] .friend-name {
