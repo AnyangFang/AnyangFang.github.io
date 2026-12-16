@@ -35,12 +35,12 @@ body:has(article.article) #header-title {
   margin: 0 2.5%;
   padding: 10px 18px;
   border-radius: 14px;
-  background: radial-gradient(ellipse at center, rgba(6, 10, 18, 0.45) 0%, rgba(6, 10, 18, 0) 70%);
+  background: radial-gradient(ellipse at center, rgba(3, 32, 58, 0.48) 0%, rgba(3, 32, 58, 0) 70%);
 }
 
 #header-title h1,
 #header-title h2 {
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 14px rgba(2, 26, 48, 0.85), 0 0 30px rgba(56, 189, 248, 0.5);
 }
 
 /* 打字机光标 */
